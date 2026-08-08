@@ -2,6 +2,8 @@ from mediapipe.tasks.python.components.containers import Category
 import time
 import sys
 
+from video import Player
+
 
 class FocusTracker:
     currentBlendshapes = None
@@ -9,6 +11,7 @@ class FocusTracker:
 
     def __init__(self, threshold: float):
         self.threshold = threshold
+        self.player = Player()
 
     def determineFocus(self, blendshapes: list[list[Category]]):
         values = self.blendshapesToDict(blendshapes)
@@ -25,8 +28,8 @@ class FocusTracker:
             self.unfocusedList.append(time.time())
             print("not focusing")
 
-            if self.unfocusedList[-1] - self.unfocusedList[0] > 10:
-                sys.exit()
+            if self.unfocusedList[-1] - self.unfocusedList[0] > 2:
+                self.player.play_video()
 
     def blendshapesToDict(self, blendshapes: list[list[Category]]) -> dict:
         result = {}
