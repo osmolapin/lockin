@@ -1,29 +1,30 @@
-from mediapipe.tasks.python.components.containers import Category
 import time
-import sys
+
+from mediapipe.tasks.python.components.containers import Category
 
 from video import Player
 
 
 class FocusTracker:
-    currentBlendshapes = None
-    unfocusedList = []
+    current_blendshape = None
 
     def __init__(self, threshold: float):
         self.threshold = threshold
         self.player = Player()
+        self.unfocusedList = []
 
-    def determineFocus(self, blendshapes: list[list[Category]]):
-        values = self.blendshapesToDict(blendshapes)
+    def determine_focus(self, blendshapes: list[list[Category]]) -> bool:
+        values = self.blendshapes_to_dict(blendshapes)
 
-        eyeLookInLeft   =   values.get("eyeLookInLeft")
-        eyeLookOutLeft  =   values.get("eyeLookOutLeft")
-        eyeLookInRight  =   values.get("eyeLookInRight")
-        eyeLookOutRight =   values.get("eyeLookOutRight")
+        eye_look_in_left = values.get("eyeLookInLeft")
+        eye_look_out_left = values.get("eyeLookOutLeft")
+        eye_look_in_right = values.get("eyeLookInRight")
+        eye_look_out_right = values.get("eyeLookOutRight")
 
-        if (abs((eyeLookInLeft + eyeLookOutRight) - (eyeLookInRight + eyeLookOutLeft)) < 0.8):
+        if (abs((eye_look_in_left + eye_look_out_right) - (eye_look_in_right + eye_look_out_left)) < 0.8):
             self.unfocusedList.clear()
             print("focusing")
+            return True
         else:
             self.unfocusedList.append(time.time())
             print("not focusing")
@@ -31,7 +32,9 @@ class FocusTracker:
             if self.unfocusedList[-1] - self.unfocusedList[0] > 2:
                 self.player.play_video()
 
-    def blendshapesToDict(self, blendshapes: list[list[Category]]) -> dict:
+            return False
+
+    def blendshapes_to_dict(self, blendshapes: list[list[Category]]) -> dict:
         result = {}
         for i in blendshapes[0]:
             result[i.category_name] = i.score

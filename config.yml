@@ -1,0 +1,8 @@
+# LockIn configuration file
+
+focus_threshold: 0.4
+max_unfocus_time_seconds: 2
+
+video_folder_path: "./videos"
+
+debug: True

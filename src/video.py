@@ -1,21 +1,20 @@
+import os
+import random
 import sys
-import vlc
 
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget
+import vlc
 from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication, QMainWindow, QWidget
+
 
 class Player:
     def __init__(self):
-        self.path = "../videos/goggins0.mp4"
+        self.paths = self.get_video_files()
 
     def play_video(self):
-        # Reuse an existing QApplication if one already exists,
-        # otherwise create one. You can only have ONE QApplication per process.
         app = QApplication.instance()
-        created_app = False
         if app is None:
             app = QApplication(sys.argv)
-            created_app = True
 
         window = QMainWindow()
         video_widget = QWidget()
@@ -23,7 +22,7 @@ class Player:
         window.setCentralWidget(video_widget)
         window.showFullScreen()
 
-        self.player = vlc.MediaPlayer(self.path)
+        self.player = vlc.MediaPlayer(random.choice(self.paths))
         self.player.set_nsobject(int(video_widget.winId()))
 
         self.window = window
@@ -35,15 +34,10 @@ class Player:
 
         self.player.play()
 
-        # This blocks until app.quit() or window.close() ends this local loop,
-        # but it does NOT kill the whole process.
         app.exec()
 
-        # Cleanup after the video window closes
         timer.stop()
         self.player.stop()
-
-        return  # control returns to whatever called play_video()
 
 
     def check_video(self):
@@ -52,3 +46,16 @@ class Player:
         if state == vlc.State.Ended:
             self.window.close()
             self.app.quit()
+
+    def get_video_files(self) -> list:
+        folder_path = "../videos"
+
+        video_files = []
+        for file in os.listdir(folder_path):
+            if file.lower().endswith(".mp4"):
+                video_files.append(os.path.join(folder_path, file))
+
+        if not video_files:
+            raise FileNotFoundError(f"No video files found in {folder_path}")
+
+        return video_files

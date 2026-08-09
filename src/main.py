@@ -1,24 +1,40 @@
+import sys
 import time
+
+import cv2 as cv
 import mediapipe as mp
-import visualization
+import yaml
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
-import cv2 as cv
-import sys
+
+import plotter
+import visualization
 from focus import FocusTracker
 
-base_options = python.BaseOptions(model_asset_path='../model/face_landmarker.task')
-options = vision.FaceLandmarkerOptions(base_options=base_options,
-                                       output_face_blendshapes=True,
-                                       running_mode=vision.RunningMode.VIDEO,
-                                       output_facial_transformation_matrixes=True,
-                                       num_faces=1)
+config_file = "../config.yml"
+
+with open(config_file, "r") as f:
+    config_data = yaml.load(f, Loader=yaml.FullLoader)
+
+base_options = python.BaseOptions(model_asset_path="../model/face_landmarker.task")
+options = vision.FaceLandmarkerOptions(
+    base_options=base_options,
+    output_face_blendshapes=True,
+    running_mode=vision.RunningMode.VIDEO,
+    output_facial_transformation_matrixes=True,
+    num_faces=1,
+)
 detector = vision.FaceLandmarker.create_from_options(options)
+
+debug = config_data["debug"]
+
 
 def main():
     cap = cv.VideoCapture(0)
     start_time = time.time()
-    focusTracker = FocusTracker(0.8)
+    focusTracker = FocusTracker(config_data["focus_threshold"])
+    if debug:
+        debugInfo = plotter.BlendshapePlotter()
 
     while True:
         ret, img = cap.read()
@@ -33,17 +49,30 @@ def main():
         detection_result = detector.detect_for_video(image, timestamp_ms)
 
         if detection_result.face_blendshapes:
-            focusTracker.determineFocus(detection_result.face_blendshapes)
+            focus = focusTracker.determine_focus(detection_result.face_blendshapes)
 
+        if debug:
+            annotated_image = visualization.draw_landmarks_on_image(
+                image.numpy_view(), detection_result
+            )
+            if focus:
+                cv.putText(annotated_image, "focusing", (40,40), cv.FONT_HERSHEY_COMPLEX, 1, (255,255,0), 2)
+            else:
+                cv.putText(annotated_image, "not focusing", (40,40), cv.FONT_HERSHEY_COMPLEX, 1, (255,255,0), 2)
 
-        annotated_image = visualization.draw_landmarks_on_image(image.numpy_view(), detection_result)
-        cv.imshow("Facial detection", cv.cvtColor(annotated_image, cv.COLOR_RGB2BGR))
+            cv.imshow(
+                "Facial detection", cv.cvtColor(annotated_image, cv.COLOR_RGB2BGR)
+            )
+
+            if detection_result.face_blendshapes:
+                debugInfo.update(detection_result.face_blendshapes[0])
 
         if cv.waitKey(1) == ord("q"):
             break
 
     cap.release()
     cv.destroyAllWindows()
+
 
 if __name__ == "__main__":
     main()
