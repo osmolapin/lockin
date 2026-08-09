@@ -1,5 +1,6 @@
 import sys
 import time
+from pathlib import Path
 
 import cv2 as cv
 import mediapipe as mp
@@ -11,12 +12,14 @@ import plotter
 import visualization
 from focus import FocusTracker
 
-config_file = "../config.yml"
+src_folder = Path(__file__).parent
+
+config_file = src_folder.parent / "config.yml"
 
 with open(config_file, "r") as f:
     config_data = yaml.load(f, Loader=yaml.FullLoader)
 
-base_options = python.BaseOptions(model_asset_path="../model/face_landmarker.task")
+base_options = python.BaseOptions(model_asset_path=str(src_folder.parent / "model" / "face_landmarker.task"))
 options = vision.FaceLandmarkerOptions(
     base_options=base_options,
     output_face_blendshapes=True,
@@ -32,7 +35,8 @@ debug = config_data["debug"]
 def main():
     cap = cv.VideoCapture(0)
     start_time = time.time()
-    focusTracker = FocusTracker(config_data["focus_threshold"], config_data["max_unfocus_time_seconds"])
+    focusTracker = FocusTracker(config_data["focus_threshold"],
+                                config_data["max_unfocus_time_seconds"],)
     if debug:
         debugInfo = plotter.BlendshapePlotter()
 
@@ -52,17 +56,13 @@ def main():
             focus = focusTracker.determine_focus(detection_result.face_blendshapes)
 
         if debug:
-            annotated_image = visualization.draw_landmarks_on_image(
-                image.numpy_view(), detection_result
-            )
+            annotated_image = visualization.draw_landmarks_on_image(image.numpy_view(), detection_result)
             if focus:
                 cv.putText(annotated_image, "focusing", (40,40), cv.FONT_HERSHEY_COMPLEX, 1, (255,255,0), 2)
             else:
                 cv.putText(annotated_image, "not focusing", (40,40), cv.FONT_HERSHEY_COMPLEX, 1, (255,255,0), 2)
 
-            cv.imshow(
-                "Facial detection", cv.cvtColor(annotated_image, cv.COLOR_RGB2BGR)
-            )
+            cv.imshow("Facial detection", cv.cvtColor(annotated_image, cv.COLOR_RGB2BGR))
 
             if detection_result.face_blendshapes:
                 debugInfo.update(detection_result.face_blendshapes[0])

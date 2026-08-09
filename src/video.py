@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+from pathlib import Path
 
 import vlc
 from PySide6.QtCore import QTimer
@@ -48,7 +49,7 @@ class Player:
             self.app.quit()
 
     def get_video_files(self) -> list:
-        folder_path = "../videos"
+        folder_path = Path(__file__).parent.parent / "videos"
 
         video_files = []
         for file in os.listdir(folder_path):
