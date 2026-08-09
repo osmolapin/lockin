@@ -32,7 +32,7 @@ debug = config_data["debug"]
 def main():
     cap = cv.VideoCapture(0)
     start_time = time.time()
-    focusTracker = FocusTracker(config_data["focus_threshold"])
+    focusTracker = FocusTracker(config_data["focus_threshold"], config_data["max_unfocus_time_seconds"])
     if debug:
         debugInfo = plotter.BlendshapePlotter()
 

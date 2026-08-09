@@ -6,10 +6,10 @@ from video import Player
 
 
 class FocusTracker:
-    current_blendshape = None
 
-    def __init__(self, threshold: float):
+    def __init__(self, threshold: float, max_unfocus_time_seconds: int):
         self.threshold = threshold
+        self.max_unfocus_time_seconds = max_unfocus_time_seconds
         self.player = Player()
         self.unfocusedList = []
 
@@ -21,7 +21,7 @@ class FocusTracker:
         eye_look_in_right = values.get("eyeLookInRight")
         eye_look_out_right = values.get("eyeLookOutRight")
 
-        if (abs((eye_look_in_left + eye_look_out_right) - (eye_look_in_right + eye_look_out_left)) < 0.8):
+        if (abs((eye_look_in_left + eye_look_out_right) - (eye_look_in_right + eye_look_out_left)) < self.threshold):
             self.unfocusedList.clear()
             print("focusing")
             return True
@@ -29,7 +29,7 @@ class FocusTracker:
             self.unfocusedList.append(time.time())
             print("not focusing")
 
-            if self.unfocusedList[-1] - self.unfocusedList[0] > 2:
+            if self.unfocusedList[-1] - self.unfocusedList[0] > self.max_unfocus_time_seconds:
                 self.player.play_video()
 
             return False
