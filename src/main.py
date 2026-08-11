@@ -52,6 +52,7 @@ def main():
         timestamp_ms = int((time.time() - start_time) * 1000)
         detection_result = detector.detect_for_video(image, timestamp_ms)
 
+        focus = False
         if detection_result.face_blendshapes:
             focus = focusTracker.determine_focus(detection_result.face_blendshapes)
 

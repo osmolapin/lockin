@@ -32,6 +32,8 @@ class FocusTracker:
             if self.unfocusedList[-1] - self.unfocusedList[0] > self.max_unfocus_time_seconds:
                 self.player.play_video()
 
+            self.unfocusedList.clear()
+
             return False
 
     def blendshapes_to_dict(self, blendshapes: list[list[Category]]) -> dict:
