@@ -52,21 +52,13 @@ def main():
         timestamp_ms = int((time.time() - start_time) * 1000)
         detection_result = detector.detect_for_video(image, timestamp_ms)
 
-        focus = False
         if detection_result.face_blendshapes:
-            focus = focusTracker.determine_focus(detection_result.face_blendshapes)
+            focusTracker.determine_focus(detection_result.face_blendshapes)
 
         if debug:
             annotated_image = visualization.draw_landmarks_on_image(image.numpy_view(), detection_result)
-            if focus:
-                cv.putText(annotated_image, "focusing", (40,40), cv.FONT_HERSHEY_COMPLEX, 1, (255,255,0), 2)
-            else:
-                cv.putText(annotated_image, "not focusing", (40,40), cv.FONT_HERSHEY_COMPLEX, 1, (255,255,0), 2)
 
             cv.imshow("Facial detection", cv.cvtColor(annotated_image, cv.COLOR_RGB2BGR))
-
-            if detection_result.face_blendshapes:
-                debugInfo.update(detection_result.face_blendshapes[0])
 
         if cv.waitKey(1) == ord("q"):
             break
