@@ -26,7 +26,8 @@ def main():
 
         annotated_image = face_detector.draw_landmarks_on_image(image.numpy_view(), detection_result)
 
-        camera_view.show_rgb_image("Live image", annotated_image)
+        if debugMode:
+            camera_view.show_rgb_image("Live image", annotated_image)
 
         if camera_view.key_pressed("q"):
             break
